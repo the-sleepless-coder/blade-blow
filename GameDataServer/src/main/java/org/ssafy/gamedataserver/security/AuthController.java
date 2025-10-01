@@ -5,8 +5,12 @@ import java.util.Collections;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.UUID;
-
 import org.springframework.data.redis.core.StringRedisTemplate;
+import io.jsonwebtoken.ExpiredJwtException;
+import io.jsonwebtoken.JwtException;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -19,6 +23,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.ssafy.gamedataserver.dto.ResponseDTO;
+import org.ssafy.gamedataserver.dto.user.LoginDTO;
 import org.ssafy.gamedataserver.dto.user.UserDTO;
 import org.ssafy.gamedataserver.dto.user.UserSignUpDTO;
 import org.ssafy.gamedataserver.entity.user.Role;
@@ -30,6 +35,7 @@ import io.jsonwebtoken.JwtException;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 
+@Slf4j
 @RestController
 @RequestMapping("/api/v1/auth")
 @RequiredArgsConstructor
@@ -72,7 +78,8 @@ public class AuthController {
 
     // 로그인 → JWT 발급
     @PostMapping("/login")
-    public ResponseEntity<ResponseDTO<Map<String, String>>> login(@RequestBody UserDTO request, HttpServletRequest httpreq) {
+    public ResponseEntity<ResponseDTO<LoginDTO>> login(@RequestBody UserDTO request, HttpServletRequest httpreq) {
+
         String username = request.getUsername();
         String password = request.getPassword();
         
@@ -93,8 +100,7 @@ public class AuthController {
             // Token 생성 시, jti 반영해야 함.
             String accessToken = jwtProvider.generateToken(username, JwtProvider.TokenType.ACCESS, ver);
             String refreshToken = jwtProvider.generateToken(username, JwtProvider.TokenType.REFRESH, ver);
-            String nickname = userRepository.findByUsername(username).get().getNickname();
-            
+
             //Redis에 로그인 세션 관리를 위한 데이터 관리
             String sessionKey = "session:" + jti;
             String sessionJson = String.format(
@@ -110,8 +116,18 @@ public class AuthController {
             redis.opsForSet().add(userSessionKey, jti);
             redis.expire(userSessionKey, Duration.ofMinutes(expireMinutes));
             
+            User user = userRepository.findByUsername(username).get();
+            String nickname = user.getNickname();
+
+            LoginDTO loginDTO = new LoginDTO();
+            loginDTO.setUsername(username);
+            loginDTO.setNickname(nickname);
+            loginDTO.setAccessToken(accessToken);
+            loginDTO.setRefreshToken(refreshToken);
+
+
             return ResponseEntity.ok(
-                    ResponseDTO.ok("Login successful", Map.of("nickname",nickname,"accessToken", accessToken, "refreshToken", refreshToken))
+                    ResponseDTO.ok("Login successful", loginDTO)
             );
 
         } catch (BadCredentialsException e) {
