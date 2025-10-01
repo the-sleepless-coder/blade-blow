@@ -23,7 +23,7 @@ import org.ssafy.gamedataserver.security.JwtAuthenticationFilter;
 import lombok.RequiredArgsConstructor;
 
 @Configuration
-@Profile("!dev")
+@Profile("prod")
 @RequiredArgsConstructor
 public class SecurityConfig {
     private final CustomUserDetailService customUserDetailService;
