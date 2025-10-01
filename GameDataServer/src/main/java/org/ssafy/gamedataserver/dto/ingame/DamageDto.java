@@ -23,6 +23,10 @@ public class DamageDto {
 	
 	private int damage;
 	
+	private String weapon;
+	
 	private Long ttlSeconds;
+	
+	private Long timeStamp;
 
 }

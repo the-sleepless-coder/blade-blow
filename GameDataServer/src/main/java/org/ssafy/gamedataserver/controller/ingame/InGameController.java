@@ -37,10 +37,15 @@ public class InGameController {
 		return ResponseEntity.ok("Saved in Redis");
 	}
 	
-	@GetMapping
-	@Operation()
+	// Leaderboard
+	// 게임 전체에 대한 정보
+	// 최대 사용 무기
+	// 사용자 이용 시간 대
+	@GetMapping("/gameInfo")
+	@Operation(summary = "게임 전체 유저에 대한 정보" , description = " 게임 전체에서 최대 사용 무기, 사용자 주 사용 시간대 등 ")
 	public ResponseEntity<?> getHit(){
 		
+		service.getGameInfo();
 		
 		return null;
 	}
