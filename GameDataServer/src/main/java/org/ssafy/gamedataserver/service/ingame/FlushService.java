@@ -3,6 +3,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import org.bson.Document;
@@ -83,7 +84,8 @@ public class FlushService {
 				            .append("hitId",       node.get("hitId").asText(null))
 				            .append("damage",      node.get("damage").asInt(0))
 				            .append("weapon",      node.get("weapon").asText(null))
-				            .append("ts",          isoTs);
+				            .append("ts", Date.from(Instant.ofEpochMilli(epochMillis)))
+				            .append("tsIso",          isoTs);
 				          
 				          // 다음 키로 넘어가서 globalBatch에 document를 더한다.
 				          globalBatch.add(doc);

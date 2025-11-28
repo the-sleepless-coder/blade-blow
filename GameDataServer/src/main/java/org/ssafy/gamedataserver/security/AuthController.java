@@ -4,13 +4,10 @@ import java.time.Duration;
 import java.util.Collections;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.Optional;
 import java.util.UUID;
-import org.springframework.data.redis.core.StringRedisTemplate;
-import io.jsonwebtoken.ExpiredJwtException;
-import io.jsonwebtoken.JwtException;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -34,6 +31,7 @@ import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @RestController
@@ -46,6 +44,7 @@ public class AuthController {
     private final JwtProvider jwtProvider;
     private final SessionVersionService sessionVersionService;
     private final StringRedisTemplate redis;
+    private final int EXPIRE_MINUTES = 10;
     
     // 회원가입
     @PostMapping("/signup")
@@ -92,9 +91,13 @@ public class AuthController {
             // JWT, Redis에 넣기 위한 변수 초기화
             long ver = sessionVersionService.setUserVersion(username);
             String jti = UUID.randomUUID().toString();
-            long expireMinutes = 60;
+            long expireMinutes = EXPIRE_MINUTES;
             
-            String ip = httpreq.getRemoteAddr();
+            //String ip = httpreq.getRemoteAddr();
+            String ip = Optional.ofNullable(httpreq.getHeader("X-Forwarded-For"))
+                    .map(h -> h.split(",")[0].trim())
+                    .orElse(httpreq.getRemoteAddr());
+            
             String ua = httpreq.getHeader("User-Agent");
             
             // Token 생성 시, jti 반영해야 함.
