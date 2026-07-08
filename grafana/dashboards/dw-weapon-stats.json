@@ -1,0 +1,57 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse-dw" },
+      "fieldConfig": { "defaults": { "custom": { "align": "auto" } }, "overrides": [] },
+      "gridPos": { "h": 9, "w": 24, "x": 0, "y": 0 },
+      "id": 1,
+      "options": { "showHeader": true },
+      "title": "무기별 명중률 / 데미지 (선택 기간)",
+      "type": "table",
+      "targets": [
+        {
+          "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse-dw" },
+          "editorType": "sql",
+          "queryType": "table",
+          "format": 1,
+          "refId": "A",
+          "rawSql": "SELECT s.weapon AS weapon, round(avg(d.hits / s.shotsFired), 3) AS avg_accuracy, round(quantile(0.95)(d.hits / s.shotsFired), 3) AS p95_accuracy, round(avg(d.total_damage), 1) AS avg_damage, round(quantile(0.95)(d.total_damage), 1) AS p95_damage FROM game_dw.match_weapon_stats s INNER JOIN ( SELECT matchId, attackerId, weapon, countMerge(hits) AS hits, sumMerge(total_damage) AS total_damage FROM game_dw.damage_match_user_weapon GROUP BY matchId, attackerId, weapon ) d ON d.matchId = s.matchId AND d.attackerId = s.userId AND d.weapon = s.weapon WHERE $__timeFilter(s.ts) GROUP BY s.weapon ORDER BY s.weapon"
+        }
+      ]
+    },
+    {
+      "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse-dw" },
+      "fieldConfig": { "defaults": { "custom": { "drawStyle": "line", "lineWidth": 2, "pointSize": 6 } }, "overrides": [] },
+      "gridPos": { "h": 9, "w": 24, "x": 0, "y": 9 },
+      "id": 2,
+      "title": "시간대별 평균 명중률 (무기별)",
+      "type": "timeseries",
+      "targets": [
+        {
+          "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse-dw" },
+          "editorType": "sql",
+          "queryType": "timeseries",
+          "format": 0,
+          "refId": "A",
+          "rawSql": "SELECT toStartOfHour(s.ts) AS time, s.weapon AS weapon, avg(d.hits / s.shotsFired) AS avg_accuracy FROM game_dw.match_weapon_stats s INNER JOIN ( SELECT matchId, attackerId, weapon, countMerge(hits) AS hits, sumMerge(total_damage) AS total_damage FROM game_dw.damage_match_user_weapon GROUP BY matchId, attackerId, weapon ) d ON d.matchId = s.matchId AND d.attackerId = s.userId AND d.weapon = s.weapon WHERE $__timeFilter(s.ts) GROUP BY time, weapon ORDER BY time"
+        }
+      ]
+    }
+  ],
+  "refresh": "",
+  "schemaVersion": 39,
+  "tags": ["dw", "clickhouse"],
+  "templating": { "list": [] },
+  "time": { "from": "now-7d", "to": "now" },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Game DW - 무기 통계",
+  "uid": "game-dw-weapon",
+  "version": 1
+}

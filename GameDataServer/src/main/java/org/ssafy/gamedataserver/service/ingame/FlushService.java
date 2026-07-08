@@ -18,7 +18,7 @@ import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mongodb.client.MongoCollection;
-
+/**
 @Service
 public class FlushService {
 
@@ -134,3 +134,4 @@ public class FlushService {
     });
   }
 }
+ */

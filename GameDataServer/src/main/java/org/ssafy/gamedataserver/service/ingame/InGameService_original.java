@@ -27,7 +27,7 @@ public class InGameService_original {
 	
 	private static final String GAME_HIT_PREFIX = "game:prod:kill:";
 	
-	private static final String COLL_NAME="kill_events";
+	private static final String COLL_NAME="damage_events";
 	
 	private final MongoTemplate mongo;
 	
@@ -116,7 +116,7 @@ public class InGameService_original {
 			        Aggregation.sort(Sort.by(Sort.Direction.ASC, "month"))
 			    );
 
-			    return mongo.aggregate(agg, "kill_events", MonthlyWeaponDto.class)
+			    return mongo.aggregate(agg, "damage_events", MonthlyWeaponDto.class)
 			                        .getMappedResults();
 		}
 	

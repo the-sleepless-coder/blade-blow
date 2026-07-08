@@ -12,19 +12,20 @@ import com.mongodb.client.MongoDatabase;
 import com.mongodb.client.model.IndexOptions;
 
 import jakarta.annotation.PostConstruct;
+import org.ssafy.gamedataserver.config.MongoKeys;
 
 @Service
 public class KillEventsTtlManager {
-	
+
 	private final MongoTemplate mongo;
 	/***
 	 * @Value
 	 * **/
 	// Value로 관리
 	private int ttlDays = 45;
-	
+
 	// Collection 이름, TTL 기준, TTL 인덱스에 대한 정보를 초기화해준다.
-	private static final String COLL = "kill_events";
+	private static final String COLL = MongoKeys.DAMAGE_EVENTS;
 	private static final String TTL_DATE_TIME = "ts";
 	private static final String TTL_INDEX = "ts_ttl_idx";
 	

@@ -35,6 +35,10 @@ public class User {
     @Column(name = "role")
     private Set<Role> roles = new HashSet<>();
 
+    @Column(name = "session_version", nullable = false)
+    @Builder.Default
+    private Long sessionVersion = 0L;
+
     @CreationTimestamp
     private LocalDateTime createdAt;
 

@@ -1,0 +1,17 @@
+apiVersion: 1
+
+datasources:
+  - name: ClickHouse
+    uid: clickhouse-dw
+    type: grafana-clickhouse-datasource
+    access: proxy
+    isDefault: true
+    jsonData:
+      # grafana 컨테이너 → clickhouse 컨테이너 (도커 네트워크 서비스명, native 9000)
+      host: clickhouse
+      port: 9000
+      protocol: native
+      username: gamedata
+      defaultDatabase: game_dw
+    secureJsonData:
+      password: gamedata!

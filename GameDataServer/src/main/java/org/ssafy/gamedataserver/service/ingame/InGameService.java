@@ -14,6 +14,7 @@ import org.springframework.data.mongodb.core.aggregation.StringOperators;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
+import org.ssafy.gamedataserver.config.MongoKeys;
 import org.ssafy.gamedataserver.dto.ingame.DamageDto;
 import org.ssafy.gamedataserver.dto.ingame.InGameDto;
 import org.ssafy.gamedataserver.dto.ingame.MonthlyHourDto;
@@ -26,7 +27,7 @@ import com.mongodb.BasicDBObject;
 public class InGameService {
 	
 	private static final String GAME_HIT_PREFIX = "game:prod:kill:";
-	private static final String COLL_NAME = "kill_events";
+	private static final String COLL_NAME = MongoKeys.DAMAGE_EVENTS;
 	
 	private final MongoTemplate mongo;
 	
@@ -127,7 +128,7 @@ public class InGameService {
 			        Aggregation.sort(Sort.by(Sort.Direction.ASC, "month"))
 			    );
 
-			    return mongo.aggregate(agg, "kill_events", MonthlyWeaponDto.class)
+			    return mongo.aggregate(agg, "damage_events", MonthlyWeaponDto.class)
 			                        .getMappedResults();
 		}
 	

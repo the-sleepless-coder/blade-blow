@@ -1,6 +1,6 @@
 package org.ssafy.gamedataserver.dto.ingame;
 
-import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Positive;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -14,13 +14,13 @@ import lombok.ToString;
 @AllArgsConstructor
 @NoArgsConstructor
 public class DamageDto {
-	@NotBlank
-	private String matchId;
-	@NotBlank
-	private String attackerId;
-	@NotBlank
-	private String hitId;
-	
+	@Positive
+	private int matchId;
+	@Positive
+	private int attackerId;
+	@Positive
+	private int hitId;
+
 	private int damage;
 	
 	private String weapon;
